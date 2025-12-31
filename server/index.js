@@ -1,41 +1,50 @@
 const express = require('express');
+const mongoose = require('mongoose');
 const cors = require('cors');
-const dotenv = require('dotenv');
-const connectDB = require('./config/db.js');
-
-// 1. Load Environment Variables
-dotenv.config();
-
-// 2. Connect Database
-connectDB();
+require('dotenv').config();
 
 const app = express();
 
-// 3. Optimized CORS Middleware
-// Jab aapka frontend deploy ho jaye, toh .env mein FRONTEND_URL daal dena
+// --- 1. MIDDLEWARES ---
+
+// FIXED: CORS settings for Production (Vercel) and Local
 app.use(cors({
-  origin: process.env.FRONTEND_URL || "http://localhost:5173", // Vite ka default port
-  methods: ["GET", "POST", "PUT", "DELETE"],
+  origin: [
+    "http://localhost:5173", 
+    "https://smart-placement-system-kappa.vercel.app" // Aapka Vercel URL
+  ],
   credentials: true
 }));
 
-// 4. Body Parser Middleware
-app.use(express.json());
+// FIXED: JSON Parser (Warna req.body khali rahegi aur validation error aayega)
+app.use(express.json()); 
+app.use(express.urlencoded({ extended: true }));
 
-// 5. Routes Integration
+// --- 2. DATABASE CONNECTION ---
+mongoose.connect(process.env.MONGO_URI || 'your_mongodb_connection_string')
+  .then(() => console.log('✅ MongoDB Connected Successfully'))
+  .catch(err => console.error('❌ MongoDB Connection Error:', err));
+
+// --- 3. ROUTES ---
+// Saare routes jo humne banaye hain unhe yahan mount karein
 app.use('/api/auth', require('./routes/authRoutes'));
-app.use('/api/ai', require('./routes/aiRoutes'));
-app.use('/api/student', require('./routes/studentRoutes'));
 app.use('/api/jobs', require('./routes/jobRoutes'));
 app.use('/api/applications', require('./routes/applicationRoutes'));
+app.use('/api/student', require('./routes/studentRoutes'));
 
-// 6. Health Check Route
-app.get('/', (req, res) => res.send('Smart Placement System API Running... ✅'));
+// Root route for testing backend status
+app.get('/', (req, res) => {
+  res.send('Smart Placement API is Running... 🚀');
+});
 
-// 7. Port Configuration
-// Render automatically PORT assign karta hai, isliye process.env.PORT zaroori hai
+// --- 4. GLOBAL ERROR HANDLER ---
+app.use((err, req, res, next) => {
+  console.error(err.stack);
+  res.status(500).json({ msg: 'Something went wrong on the server!' });
+});
+
+// --- 5. SERVER START ---
 const PORT = process.env.PORT || 5000;
-
 app.listen(PORT, () => {
   console.log(`🚀 Server started on port ${PORT}`);
 });
