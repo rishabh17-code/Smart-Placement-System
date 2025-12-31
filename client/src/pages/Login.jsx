@@ -2,6 +2,9 @@ import { useState } from 'react';
 import axios from 'axios';
 import { useNavigate } from 'react-router-dom';
 
+// --- PRODUCTION URL CONFIGURATION ---
+const API_URL = import.meta.env.VITE_API_URL || 'https://smart-placement-system.onrender.com';
+
 const Login = () => {
   const [formData, setFormData] = useState({ email: '', password: '' });
   const navigate = useNavigate();
@@ -9,13 +12,13 @@ const Login = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
     try {
-      // 1. Backend call
-      const res = await axios.post('http://localhost:5000/api/auth/login', formData);
+      // 1. Backend call (Dynamic URL updated)
+      const res = await axios.post(`${API_URL}/api/auth/login`, formData);
       
       // DEBUGGING: Inspect console mein dekhein data kaisa dikh raha hai
       console.log("Full Backend Response:", res.data);
 
-      // 2. Token aur Role extract karein (Dono possible structures check kar rahe hain)
+      // 2. Token aur Role extract karein
       const token = res.data.token || res.data.data?.token;
       const role = res.data.role || res.data.data?.role || res.data.user?.role;
 

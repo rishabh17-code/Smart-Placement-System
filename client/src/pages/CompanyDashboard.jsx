@@ -1,6 +1,11 @@
 import { useState, useEffect } from 'react';
 import axios from 'axios';
 
+// --- PRODUCTION URL CONFIGURATION ---
+// Agar aap Vite use kar rahe hain toh 'import.meta.env.VITE_API_URL' use karein.
+// Agar Create React App hai toh 'process.env.REACT_APP_API_URL' use karein.
+const API_URL = import.meta.env.VITE_API_URL || 'https://smart-placement-system.onrender.com';
+
 const CompanyDashboard = () => {
   const [jobData, setJobData] = useState({
     title: '', companyName: '', description: '', requirements: '', salary: '', location: ''
@@ -11,7 +16,7 @@ const CompanyDashboard = () => {
   const [posting, setPosting] = useState(false);
   const [selectedJobApplicants, setSelectedJobApplicants] = useState([]);
   const [showModal, setShowModal] = useState(false);
-  const [activeJob, setActiveJob] = useState(null); // Full job object store karenge
+  const [activeJob, setActiveJob] = useState(null);
 
   const token = localStorage.getItem('token');
   const config = { headers: { 'x-auth-token': token } };
@@ -19,7 +24,8 @@ const CompanyDashboard = () => {
   // --- 1. Fetch All Jobs ---
   const fetchJobs = async () => {
     try {
-      const res = await axios.get('http://localhost:5000/api/jobs', config);
+      // Changed localhost to dynamic API_URL
+      const res = await axios.get(`${API_URL}/api/jobs`, config);
       setMyJobs(res.data);
     } catch (err) {
       console.error("Fetch Error:", err.response?.data);
@@ -34,12 +40,12 @@ const CompanyDashboard = () => {
   const viewPipeline = async (job) => {
     try {
       setActiveJob(job);
-      const res = await axios.get(`http://localhost:5000/api/applications/job/${job._id}`, config);
-      // Ensure data is an array
+      // Changed localhost to dynamic API_URL
+      const res = await axios.get(`${API_URL}/api/applications/job/${job._id}`, config);
       setSelectedJobApplicants(Array.isArray(res.data) ? res.data : []);
       setShowModal(true); 
     } catch (err) {
-      alert("Error fetching applicants. Check if API is running.");
+      alert("Error fetching applicants from Render server.");
     }
   };
 
@@ -47,7 +53,8 @@ const CompanyDashboard = () => {
   const handleDelete = async (jobId) => {
     if (window.confirm("Are you sure? This will permanently delete the job and all its applications.")) {
       try {
-        await axios.delete(`http://localhost:5000/api/jobs/${jobId}`, config);
+        // Changed localhost to dynamic API_URL
+        await axios.delete(`${API_URL}/api/jobs/${jobId}`, config);
         alert("Job Deleted Successfully! ✅");
         fetchJobs(); 
       } catch (err) {
@@ -59,11 +66,12 @@ const CompanyDashboard = () => {
   // --- 4. Update Status ---
   const handleStatusUpdate = async (appId, newStatus) => {
     try {
-      await axios.put(`http://localhost:5000/api/applications/status/${appId}`, { status: newStatus }, config);
+      // Changed localhost to dynamic API_URL
+      await axios.put(`${API_URL}/api/applications/status/${appId}`, { status: newStatus }, config);
       alert(`Candidate marked as ${newStatus}`);
       
-      // Pipeline ko turant refresh karne ke liye dobara fetch
-      const res = await axios.get(`http://localhost:5000/api/applications/job/${activeJob._id}`, config);
+      // Refresh pipeline data using dynamic API_URL
+      const res = await axios.get(`${API_URL}/api/applications/job/${activeJob._id}`, config);
       setSelectedJobApplicants(res.data);
     } catch (err) {
       alert("Status update failed");
@@ -79,7 +87,8 @@ const CompanyDashboard = () => {
         ...jobData,
         requirements: jobData.requirements ? jobData.requirements.split(',').map(r => r.trim()) : []
       };
-      await axios.post('http://localhost:5000/api/jobs', finalData, config);
+      // Changed localhost to dynamic API_URL
+      await axios.post(`${API_URL}/api/jobs`, finalData, config);
       alert("Job Published Successfully! 🚀");
       setJobData({ title: '', companyName: '', description: '', requirements: '', salary: '', location: '' });
       fetchJobs();
@@ -139,7 +148,6 @@ const CompanyDashboard = () => {
             {myJobs.map(job => (
               <div key={job._id} className="relative bg-slate-900 p-8 rounded-[2.5rem] border border-slate-800 hover:border-indigo-500/50 transition-all flex flex-col justify-between group shadow-xl">
                 
-                {/* DELETE BUTTON - Top Right (Safe Zone) */}
                 <button 
                   onClick={() => handleDelete(job._id)}
                   className="absolute top-6 right-6 p-2.5 bg-slate-950/50 text-slate-500 hover:text-red-500 hover:bg-red-500/10 rounded-xl transition-all border border-transparent hover:border-red-500/20 z-10"
@@ -182,7 +190,6 @@ const CompanyDashboard = () => {
         <div className="fixed inset-0 bg-slate-950/90 backdrop-blur-sm flex items-center justify-center p-4 z-[100] animate-in fade-in duration-300">
           <div className="bg-slate-900 border border-slate-800 rounded-[3rem] w-full max-w-3xl max-h-[85vh] overflow-hidden flex flex-col shadow-3xl animate-in zoom-in-95">
             
-            {/* Modal Header */}
             <div className="p-8 border-b border-slate-800 flex justify-between items-start">
               <div>
                 <h3 className="text-3xl font-black text-white tracking-tighter">{activeJob?.title}</h3>
@@ -194,8 +201,6 @@ const CompanyDashboard = () => {
             </div>
 
             <div className="overflow-y-auto p-8 space-y-10 custom-scrollbar">
-              
-              {/* Job Details (In Modal) */}
               <div className="space-y-4">
                 <h4 className="text-[10px] font-black text-slate-600 uppercase tracking-widest">About the Role</h4>
                 <div className="bg-slate-950/50 p-6 rounded-[2rem] border border-slate-800/50">
@@ -203,7 +208,6 @@ const CompanyDashboard = () => {
                 </div>
               </div>
 
-              {/* Applicants List */}
               <div className="space-y-6">
                 <div className="flex items-center justify-between">
                   <h4 className="text-[10px] font-black text-slate-600 uppercase tracking-widest">Candidates ({selectedJobApplicants.length})</h4>

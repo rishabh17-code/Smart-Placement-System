@@ -8,6 +8,8 @@ import CompanyDashboard from './pages/CompanyDashboard';
 import Navbar from './components/Navbar'; 
 import ProtectedRoute from './components/ProtectedRoute';
 
+const API_URL = import.meta.env.VITE_API_URL || 'https://smart-placement-system.onrender.com';
+
 // --- PREMIUM DARK HOME PAGE COMPONENT ---
 const Home = () => {
   const [jobs, setJobs] = useState([]);
@@ -16,7 +18,7 @@ const Home = () => {
   useEffect(() => {
     const fetchPublicJobs = async () => {
       try {
-        const res = await axios.get('http://localhost:5000/api/jobs');
+        const res = await axios.get(`${API_URL}/api/jobs`);
         if (res.data) {
           setJobs(res.data.slice(0, 6));
         }
