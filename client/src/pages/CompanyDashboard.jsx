@@ -1,9 +1,6 @@
 import { useState, useEffect } from 'react';
 import axios from 'axios';
 
-// --- PRODUCTION URL CONFIGURATION ---
-// Agar aap Vite use kar rahe hain toh 'import.meta.env.VITE_API_URL' use karein.
-// Agar Create React App hai toh 'process.env.REACT_APP_API_URL' use karein.
 const API_URL = import.meta.env.VITE_API_URL || 'https://smart-placement-system.onrender.com';
 
 const CompanyDashboard = () => {
@@ -21,10 +18,10 @@ const CompanyDashboard = () => {
   const token = localStorage.getItem('token');
   const config = { headers: { 'x-auth-token': token } };
 
-  // --- 1. Fetch All Jobs ---
+  
   const fetchJobs = async () => {
     try {
-      // Changed localhost to dynamic API_URL
+      
       const res = await axios.get(`${API_URL}/api/jobs`, config);
       setMyJobs(res.data);
     } catch (err) {
@@ -40,7 +37,7 @@ const CompanyDashboard = () => {
   const viewPipeline = async (job) => {
     try {
       setActiveJob(job);
-      // Changed localhost to dynamic API_URL
+     
       const res = await axios.get(`${API_URL}/api/applications/job/${job._id}`, config);
       setSelectedJobApplicants(Array.isArray(res.data) ? res.data : []);
       setShowModal(true); 
@@ -53,7 +50,7 @@ const CompanyDashboard = () => {
   const handleDelete = async (jobId) => {
     if (window.confirm("Are you sure? This will permanently delete the job and all its applications.")) {
       try {
-        // Changed localhost to dynamic API_URL
+        
         await axios.delete(`${API_URL}/api/jobs/${jobId}`, config);
         alert("Job Deleted Successfully! ✅");
         fetchJobs(); 
@@ -66,11 +63,10 @@ const CompanyDashboard = () => {
   // --- 4. Update Status ---
   const handleStatusUpdate = async (appId, newStatus) => {
     try {
-      // Changed localhost to dynamic API_URL
+     
       await axios.put(`${API_URL}/api/applications/status/${appId}`, { status: newStatus }, config);
       alert(`Candidate marked as ${newStatus}`);
       
-      // Refresh pipeline data using dynamic API_URL
       const res = await axios.get(`${API_URL}/api/applications/job/${activeJob._id}`, config);
       setSelectedJobApplicants(res.data);
     } catch (err) {
@@ -87,7 +83,7 @@ const CompanyDashboard = () => {
         ...jobData,
         requirements: jobData.requirements ? jobData.requirements.split(',').map(r => r.trim()) : []
       };
-      // Changed localhost to dynamic API_URL
+      
       await axios.post(`${API_URL}/api/jobs`, finalData, config);
       alert("Job Published Successfully! 🚀");
       setJobData({ title: '', companyName: '', description: '', requirements: '', salary: '', location: '' });
